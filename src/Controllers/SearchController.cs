@@ -23,9 +23,9 @@ namespace ProductSearchService.src.Controllers
         }
 
         [HttpPost("GetProductsWithParameters")]
-        public async Task<ActionResult<List<ProductsResult>>> GetProductsWithParametrsAsync([FromBody] RequestBody searchRequest)
+        public async Task<ActionResult<List<ProductsResult>>> GetProductsWithParametrsAsync([FromBody] RequestBody requestBody)
         {
-            var result = await (_searchService.SearchProductsAsync(searchRequest));
+            var result = await (_searchService.SearchProductsAsync(requestBody));
 
             return Ok(result);
         }

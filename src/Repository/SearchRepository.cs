@@ -7,9 +7,11 @@ namespace ProductSearchService.src.Repository
     {
         private readonly NpgsqlDataSource _db = db;
 
-        public async Task<List<ProductsResult>> ExecuteAsync(NpgsqlCommand cmd)
+        public async Task<List<ProductsResult>> ExecuteSearchAsync(CommandData commandData)
         {
             List<ProductsResult> results = [];
+
+            var cmd = TransformToSqlCommand(commandData.CommandText, commandData.Parameters);
 
             await using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
@@ -22,6 +24,19 @@ namespace ProductSearchService.src.Repository
             return results;
         }
 
-        public NpgsqlCommand Create(string commandLine) => _db.CreateCommand(commandLine);
+        private NpgsqlCommand TransformToSqlCommand(string text, Dictionary<string, object> requestParameters)
+        {
+            var sqlCommand = _db.CreateCommand(text);
+
+            if (requestParameters is not null)
+            {
+                foreach (var parameter in requestParameters)
+                {
+                    sqlCommand.Parameters.AddWithValue(parameter.Key, parameter.Value);
+                }
+            }
+            
+            return sqlCommand;
+        }
     }
 }

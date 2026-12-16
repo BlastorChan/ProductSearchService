@@ -12,6 +12,5 @@ namespace ProductSearchService.src.Models
         public int? MinWeight { get; set; }
         public int? MaxWeight { get; set; }
         public ProductType? Type { get; set; }
-        //public JsonElement? Specifications { get; set; }
     }
 }

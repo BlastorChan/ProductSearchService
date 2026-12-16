@@ -1,80 +1,89 @@
-﻿using Npgsql;
-using ProductSearchService.src.Models;
-using ProductSearchService.src.Repository;
+﻿using ProductSearchService.src.Models;
 using System.Text;
 
 namespace ProductSearchService.src.Services
 {
     public class CommandBuilder
     {
-        private NpgsqlCommand BuildSqlCommand(RequestBody parameters) //Вынести в отдельный класс CommandBuilder
+        public CommandData BuildCommand()
         {
             StringBuilder commandBuilder = new();
+            commandBuilder.Append("SELECT id, name, price FROM products_catalog");
 
+            return new(commandBuilder.ToString(), null);
+        }
+
+        public CommandData BuildCommand(RequestBody parameters) //Переделать логику составления SQL строки. Формирование строки должно быть более гибким. Такое нагромождение if ов не ок.
+        {
+            StringBuilder commandBuilder = new();
             commandBuilder.Append("SELECT id, name, price FROM products_catalog WHERE ");
+
+            Dictionary<string, object> requestParameters = [];
 
             if (parameters.Brand is not null)
             {
                 commandBuilder.Append("brand = @brand ");
-                commandBuilder.Append("AND ");
+
+                requestParameters.Add("@brand", parameters.Brand);
             }
+
+            if (parameters.Brand is not null && parameters.Country is not null)
+                commandBuilder.Append("AND ");
 
             if (parameters.Country is not null)
             {
                 commandBuilder.Append("country = @country ");
-                commandBuilder.Append("AND ");
+
+                requestParameters.Add("@country", parameters.Country);
             }
 
-            if (parameters.MinPrice is not null && parameters.MaxPrice is not null) //Плохая логика. Не предусмотренны варианты когда может быть только minPrice или maxValue.
+            if (parameters.Country is not null && parameters.MinPrice is not null && parameters.MaxPrice is not null)
+                commandBuilder.Append("AND ");
+
+            if (parameters.MinPrice is not null && parameters.MaxPrice is not null)
             {
                 commandBuilder.Append("price BETWEEN @minPrice AND @maxPrice ");
-                commandBuilder.Append("AND ");
+
+                requestParameters.Add("@minPrice", parameters.MinPrice);
+                requestParameters.Add("@maxPrice", parameters.MaxPrice);
             }
 
-            if (parameters.MinWeight is not null && parameters.MaxWeight is not null) //Плохая логика. Тоже самое, что и с minPrice и maxValue.
+            if (parameters.MinPrice is not null && parameters.MaxPrice is not null &&
+                    parameters.MinWeight is not null && parameters.MaxWeight is not null)
+                commandBuilder.Append("AND ");
+
+            if (parameters.MinWeight is not null && parameters.MaxWeight is not null)
             {
                 commandBuilder.Append("weight BETWEEN @minWeight AND @maxWeight ");
-                commandBuilder.Append("AND ");
+
+                requestParameters.Add("@minWeight", parameters.MinWeight);
+                requestParameters.Add("@maxWeight", parameters.MaxWeight);
             }
+
+            if (parameters.MinWeight is not null && parameters.MaxWeight is not null && parameters.Type is not null)
+                commandBuilder.Append("AND ");
 
             if (parameters.Type is not null)
             {
                 commandBuilder.Append("type = @type");
+
+                requestParameters.Add("@type", (int?)parameters.Type);
             }
 
-            //var sqlCommand = _searchRepository.Create(commandBuilder.ToString());
+            Console.WriteLine(commandBuilder.ToString());
 
-            //if (parameters.Brand is not null)
-            //    sqlCommand.Parameters.AddWithValue("@brand", parameters.Brand);
-            //if (parameters.Country is not null)
-            //    sqlCommand.Parameters.AddWithValue("@country", parameters.Country);
-            //if (parameters.MinPrice is not null && parameters.MaxPrice is not null)
-            //{
-            //    sqlCommand.Parameters.AddWithValue("@minPrice", parameters.MinPrice);
-            //    sqlCommand.Parameters.AddWithValue("@maxPrice", parameters.MaxPrice);
-            //}
-            //if (parameters.MinWeight is not null && parameters.MaxWeight is not null)
-            //{
-            //    sqlCommand.Parameters.AddWithValue("@minWeight", parameters.MinWeight);
-            //    sqlCommand.Parameters.AddWithValue("@maxWeight", parameters.MaxWeight);
-            //}
-            //if (parameters.Type is not null)
-            //    sqlCommand.Parameters.AddWithValue("@type", (int?)parameters.Type);
-
-            //return sqlCommand;
-
-            return null;
+            return new(commandBuilder.ToString(), requestParameters);
         }
 
-        private NpgsqlCommand BuildSqlCommand(string parameters)
+        public string BuildCommand(string text)
         {
             StringBuilder commandBuilder = new();
 
             commandBuilder.Append("SELECT id, name, price FROM products_catalog WHERE ");
 
-            NpgsqlCommand sqlCommand = new(commandBuilder.ToString());
+            //ЖОПА
 
-            return sqlCommand;
+            return commandBuilder.ToString();
         }
     }
 }
