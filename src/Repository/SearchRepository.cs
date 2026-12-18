@@ -40,3 +40,11 @@ namespace ProductSearchService.src.Repository
         }
     }
 }
+
+//SELECT id, name, price FROM products_catalog
+//WHERE
+//Brands IN (@Brands0, @Brands1, @Brands2)
+//AND Countrys IN (@Countrys0)
+//AND PriceRange BETWEEN @PriceRange1 and @PriceRange2
+//AND WeightRange BETWEEN @WeightRange1 and @WeightRange2
+//AND

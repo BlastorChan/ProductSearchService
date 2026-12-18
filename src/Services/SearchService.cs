@@ -1,7 +1,5 @@
-﻿using Npgsql;
-using ProductSearchService.src.Models;
+﻿using ProductSearchService.src.Models;
 using ProductSearchService.src.Repository;
-using System.Text;
 
 namespace ProductSearchService.src.Services
 {
@@ -11,9 +9,9 @@ namespace ProductSearchService.src.Services
 
         public async Task<List<ProductsResult>> SearchProductsAsync(RequestBody searchParameters)
         {
-            var commandBuilder = new CommandBuilder();
+            var commandFactory = new CommandFactory();
 
-            var commandString = commandBuilder.BuildCommand(searchParameters);
+            var commandString = commandFactory.Create(searchParameters);
             var result = await _searchRepository.ExecuteSearchAsync(commandString);
 
             return result;
@@ -21,9 +19,9 @@ namespace ProductSearchService.src.Services
 
         public async Task<List<ProductsResult>> SearchProductsAsync(string textSearch)
         {
-            var commandBuilder = new CommandBuilder();
+            var commandFactory = new CommandFactory();
 
-            commandBuilder.BuildCommand(textSearch);
+            commandFactory.Create(textSearch);
 
             return null;
         }
