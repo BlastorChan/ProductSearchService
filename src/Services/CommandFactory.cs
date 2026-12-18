@@ -108,7 +108,7 @@ namespace ProductSearchService.src.Services
                 T value = unit;
 
                 commandElement.Append(key);
-                _requestParameters.Add(key, value);
+                _requestParameters.Add(key, value is ProductType ? Convert.ToInt32(value) : value);
 
                 if (values.Length > index + 1)
                     commandElement.Append(", ");
@@ -116,7 +116,7 @@ namespace ProductSearchService.src.Services
 
             commandElement.Append(") ");
 
-            if (count > indexProperty + 1)
+            if (count + 1 > indexProperty) //Проблема с добавление AND
                 commandElement.Append("AND ");
 
             _commandBuilder.Append(commandElement);
@@ -129,7 +129,7 @@ namespace ProductSearchService.src.Services
             _requestParameters.Add($"@{name}1", values[0]);
             _requestParameters.Add($"@{name}2", values[1]);
 
-            if (count > indexProperty + 1)
+            if (count + 1 > indexProperty) //Проблема с добавление AND
                 commandElement.Append("AND ");
 
             _commandBuilder.Append(commandElement);
