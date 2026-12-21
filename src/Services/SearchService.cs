@@ -26,14 +26,5 @@ namespace ProductSearchService.src.Services
 
             return result;
         }
-
-        //public async Task<List<ProductsResult>> SearchProductsAsync(string textSearch)
-        //{
-        //    var commandFactory = new CommandFactory();
-
-        //    commandFactory.Create(textSearch);
-
-        //    return null;
-        //}
     }
 }

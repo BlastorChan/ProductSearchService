@@ -26,9 +26,9 @@ namespace ProductSearchService.src.Services
 
             List<StringBuilder> commandElements = [];
 
-            foreach (var property in properties.Index())
+            foreach (var property in properties)
             {
-                switch (property.Item.Name)
+                switch (property.Name)
                 {
                     case "Brands":
                         if (parameters.Brands is null)
@@ -122,8 +122,16 @@ namespace ProductSearchService.src.Services
             StringBuilder element = new();
             element.Append($"{name} BETWEEN @{name}1 and @{name}2 ");
 
-            _requestParameters.Add($"@{name}1", values[0]);
-            _requestParameters.Add($"@{name}2", values[1]);
+            if (values.Length is 1)
+            {
+                _requestParameters.Add($"@{name}1", 0);
+                _requestParameters.Add($"@{name}2", values[0]);
+            }
+            else if (values.Length is 2)
+            {
+                _requestParameters.Add($"@{name}1", values[0]);
+                _requestParameters.Add($"@{name}2", values[1]);
+            }
 
             return element;
         }

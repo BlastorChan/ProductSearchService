@@ -11,8 +11,8 @@ namespace ProductSearchService.src.Controllers
     {
         private readonly SearchService _searchService = searcService;
 
-        [HttpPost("GetProductsWithParameters")]
-        public async Task<ActionResult<List<ProductsResult>>> GetProductsWithParametrsAsync([FromBody] RequestBody requestBody)
+        [HttpPost("GetProducts")]
+        public async Task<ActionResult<List<ProductsResult>>> GetProducts([FromBody] RequestBody requestBody)
         {
             if (requestBody is null)
                 return BadRequest();

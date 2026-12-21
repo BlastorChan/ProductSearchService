@@ -17,7 +17,10 @@ namespace ProductSearchService.src.Repository
             while (await reader.ReadAsync())
             {
                 results.Add(
-                    new(reader.GetInt32(0), reader.GetString(1), reader.GetDecimal(2))
+                    new(
+                        reader.GetInt32(0),
+                        reader.GetString(1),
+                        reader.GetDecimal(2))
                     );
             }
 
