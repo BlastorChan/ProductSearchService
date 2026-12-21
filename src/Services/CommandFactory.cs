@@ -19,17 +19,15 @@ namespace ProductSearchService.src.Services
 
         public CommandData Create(RequestBody parameters)
         {
-            StringBuilder commandElement = new();
             var properties = parameters.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
+            var countPropertieWithValue = properties.Count(p => p.GetValue(parameters) is not null and not Array { Length: 0 });
 
             _commandBuilder.Append("SELECT id, name, price FROM products_catalog WHERE ");
 
-            var countPropertieWithValue = properties.Count(p => p.GetValue(parameters) is not null and not Array { Length: 0 });
+            List<StringBuilder> commandElements = [];
 
             foreach (var property in properties.Index())
             {
-                commandElement.Clear();
-
                 switch (property.Item.Name)
                 {
                     case "Brands":
@@ -39,7 +37,7 @@ namespace ProductSearchService.src.Services
                         if (parameters.Brands.Length == 0)
                             break;
 
-                        AddPredicateIn(commandElement, "brand", parameters.Brands, property.Index, countPropertieWithValue);
+                        commandElements.Add(AddPredicateIn("brand", parameters.Brands));
 
                         break;
 
@@ -50,7 +48,7 @@ namespace ProductSearchService.src.Services
                         if (parameters.Countrys.Length == 0)
                             break;
 
-                        AddPredicateIn(commandElement, "country", parameters.Countrys, property.Index, countPropertieWithValue);
+                        commandElements.Add(AddPredicateIn("country", parameters.Countrys));
                         break;
 
                     case "PriceRange":
@@ -60,7 +58,7 @@ namespace ProductSearchService.src.Services
                         if (parameters.PriceRange.Length == 0)
                             break;
 
-                        AddPredicateBetween(commandElement, "price", parameters.PriceRange, property.Index, countPropertieWithValue);
+                        commandElements.Add(AddPredicateBetween("price", parameters.PriceRange));
 
                         break;
 
@@ -71,7 +69,7 @@ namespace ProductSearchService.src.Services
                         if (parameters.WeightRange.Length == 0)
                             break;
 
-                        AddPredicateBetween(commandElement, "weight", parameters.WeightRange, property.Index, countPropertieWithValue);
+                        commandElements.Add(AddPredicateBetween("weight", parameters.WeightRange));
                         break;
 
                     case "Types":
@@ -81,58 +79,53 @@ namespace ProductSearchService.src.Services
                         if (parameters.Types.Length == 0)
                             break;
 
-                        AddPredicateIn(commandElement, "type", parameters.Types, property.Index, countPropertieWithValue);
+                        commandElements.Add(AddPredicateIn("type", parameters.Types));
                         break;
                 }
+            }
+
+            foreach (var element in commandElements)
+            {
+                if (commandElements.LastOrDefault() != element)
+                    element.Append("AND ");
+
+                _commandBuilder.Append(element);
             }
 
             return new(_commandBuilder.ToString(), _requestParameters);
         }
 
-        public string Create(string text)
+        private StringBuilder AddPredicateIn<T>(string name, T[] values)
         {
-            StringBuilder commandBuilder = new();
-
-            commandBuilder.Append("SELECT id, name, price FROM products_catalog WHERE ");
-
-            return commandBuilder.ToString();
-        }
-
-        private void AddPredicateIn<T>(StringBuilder commandElement, string name, T[] values, int indexProperty, int count)
-        {
-            commandElement.Append($"{name} IN (");
+            StringBuilder element = new();
+            element.Append($"{name} IN (");
 
             foreach (var (index, unit) in values.Index())
             {
                 string key = $"@{name}{index}";
                 T value = unit;
 
-                commandElement.Append(key);
+                element.Append(key);
                 _requestParameters.Add(key, value is ProductType ? Convert.ToInt32(value) : value);
 
                 if (values.Length > index + 1)
-                    commandElement.Append(", ");
+                    element.Append(", ");
             }
 
-            commandElement.Append(") ");
+            element.Append(") ");
 
-            if (count + 1 > indexProperty) //Проблема с добавление AND
-                commandElement.Append("AND ");
-
-            _commandBuilder.Append(commandElement);
+            return element;
         }
 
-        private void AddPredicateBetween<T>(StringBuilder commandElement, string name, T[] values, int indexProperty, int count)
+        private StringBuilder AddPredicateBetween<T>(string name, T[] values)
         {
-            commandElement.Append($"{name} BETWEEN @{name}1 and @{name}2 ");
+            StringBuilder element = new();
+            element.Append($"{name} BETWEEN @{name}1 and @{name}2 ");
 
             _requestParameters.Add($"@{name}1", values[0]);
             _requestParameters.Add($"@{name}2", values[1]);
 
-            if (count + 1 > indexProperty) //Проблема с добавление AND
-                commandElement.Append("AND ");
-
-            _commandBuilder.Append(commandElement);
+            return element;
         }
     }
 }

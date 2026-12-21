@@ -40,8 +40,3 @@ namespace ProductSearchService.src.Repository
         }
     }
 }
-
-//SELECT id, name, price FROM products_catalog
-//WHERE price BETWEEN @price1 and @price2
-//AND weight BETWEEN @weight1 and @weight2
-//type IN (@type0, @type1, @type2) 

@@ -7,6 +7,16 @@ namespace ProductSearchService.src.Services
     {
         private SearchRepository _searchRepository = searchRepository;
 
+        public async Task<List<ProductsResult>> SearchProductsAsync()
+        {
+            var commandFactory = new CommandFactory();
+
+            var commandString = commandFactory.Create();
+            var result = await _searchRepository.ExecuteSearchAsync(commandString);
+
+            return result;
+        }
+
         public async Task<List<ProductsResult>> SearchProductsAsync(RequestBody searchParameters)
         {
             var commandFactory = new CommandFactory();
@@ -17,13 +27,13 @@ namespace ProductSearchService.src.Services
             return result;
         }
 
-        public async Task<List<ProductsResult>> SearchProductsAsync(string textSearch)
-        {
-            var commandFactory = new CommandFactory();
+        //public async Task<List<ProductsResult>> SearchProductsAsync(string textSearch)
+        //{
+        //    var commandFactory = new CommandFactory();
 
-            commandFactory.Create(textSearch);
+        //    commandFactory.Create(textSearch);
 
-            return null;
-        }
+        //    return null;
+        //}
     }
 }

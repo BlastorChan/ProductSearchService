@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Reflection;
+using Microsoft.AspNetCore.Mvc;
 using ProductSearchService.src.Models;
 using ProductSearchService.src.Services;
 
@@ -10,23 +11,39 @@ namespace ProductSearchService.src.Controllers
     {
         private readonly SearchService _searchService = searcService;
 
-        [HttpGet("{searchText}", Name = "GetProductsByText")]
-        public async Task<ActionResult<List<ProductsResult>>> GetProductsByTextAsync(string searchText)
+        [HttpPost("GetProductsWithParameters")]
+        public async Task<ActionResult<List<ProductsResult>>> GetProductsWithParametrsAsync([FromBody] RequestBody requestBody)
         {
-            if (string.IsNullOrEmpty(searchText))
+            if (requestBody is null)
                 return BadRequest();
 
-            var result = await _searchService.SearchProductsAsync(searchText);
+            List<ProductsResult>? result = null;
+
+            if (!BodyHasAnyValue(requestBody))
+            {
+                result = await _searchService.SearchProductsAsync();
+
+                return Ok(result);
+            }
+
+            result = await (_searchService.SearchProductsAsync(requestBody));
 
             return Ok(result);
         }
 
-        [HttpPost("GetProductsWithParameters")]
-        public async Task<ActionResult<List<ProductsResult>>> GetProductsWithParametrsAsync([FromBody] RequestBody requestBody)
+        private bool BodyHasAnyValue(RequestBody parameters)
         {
-            var result = await (_searchService.SearchProductsAsync(requestBody));
+            var propertys = parameters.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
-            return Ok(result);
+            foreach (var property in propertys)
+            {
+                var result = (Array)property.GetValue(parameters);
+
+                if (result.Length > 0)
+                    return true;
+            }
+
+            return false;
         }
     }
 }
