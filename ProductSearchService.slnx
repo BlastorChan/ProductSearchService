@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="../Test_ProductSearchService/Test_ProductSearchService.csproj" Id="29a333a9-a6c4-490e-96f6-86117634aa39">
+    <BuildDependency Project="ProductSearchService.csproj" />
+  </Project>
   <Project Path="ProductSearchService.csproj" />
 </Solution>
