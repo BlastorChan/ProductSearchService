@@ -1,7 +1,6 @@
 ﻿using ProductSearchService.src.Models;
 using System.Reflection;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace ProductSearchService.src.Services
 {
@@ -11,11 +10,23 @@ namespace ProductSearchService.src.Services
         private readonly StringBuilder _commandBuilder = new();
         private readonly Dictionary<string, object> _requestParameters = [];
 
-        public CommandData Create() => new (_commandBuilder.Append("SELECT id, name, price FROM products_catalog").ToString(), null);
+        public CommandData Create()
+        {
+            _parameters = new();
+
+            _commandBuilder.Clear();
+            _requestParameters.Clear();
+
+            return new(_commandBuilder.Append("SELECT id, name, price FROM products_catalog").ToString(), null);
+        }
 
         public CommandData Create(RequestBody parameters)
         {
             _parameters = parameters;
+
+            _commandBuilder.Clear();
+            _requestParameters.Clear();
+
             List<StringBuilder> commandElements = [];
             var properties = _parameters.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
@@ -39,6 +50,8 @@ namespace ProductSearchService.src.Services
                 _commandBuilder.Append(element);
             }
 
+            _parameters = new();
+
             return new(_commandBuilder.ToString(), _requestParameters);
         }
 
@@ -53,7 +66,7 @@ namespace ProductSearchService.src.Services
                 T value = unit;
 
                 element.Append(key);
-                _requestParameters.Add(key, value is ProductType ? Convert.ToInt32(value) : value);
+                _requestParameters.Add(key, value is Enum ? Convert.ToInt32(value) : value);
 
                 if (values.Length > index + 1)
                     element.Append(", ");
@@ -85,12 +98,11 @@ namespace ProductSearchService.src.Services
 
         private StringBuilder? Case(PropertyInfo property)
         {
+            var name = ServiceHelper.ParametersName[property.Name];
             var tempValue = property.GetValue(_parameters);
 
             if (tempValue is null)
                 return null;
-
-            var name = Regex.Match(property.Name, @".+(?=[A-Z]|s)").ToString();
 
             switch (tempValue)
             {
@@ -112,7 +124,7 @@ namespace ProductSearchService.src.Services
 
                     return AddPredicateBetween(name, value);
 
-                case ProductType[] value:
+                case Enum[] value:
                     if (value.Length == 0)
                         return null;
 

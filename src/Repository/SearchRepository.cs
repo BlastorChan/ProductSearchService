@@ -11,7 +11,7 @@ namespace ProductSearchService.src.Repository
         {
             List<ProductsResult> results = [];
 
-            var cmd = TransformToSqlCommand(commandData.CommandText, commandData.Parameters);
+            using var cmd = TransformToSqlCommand(commandData.CommandText, commandData.Parameters);
 
             await using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
