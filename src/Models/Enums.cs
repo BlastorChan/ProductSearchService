@@ -9,10 +9,4 @@
         Keyboard,
         Mouse
     }
-
-    public enum ElementType
-    {
-        Main,
-        Minor
-    }
 }

@@ -5,11 +5,11 @@ namespace ProductSearchService.src.Services
 {
     public class SearchService(SearchRepository searchRepository)
     {
-        private SearchRepository _searchRepository = searchRepository;
+        private readonly SearchRepository _searchRepository = searchRepository;
 
         public async Task<List<ProductsResult>> SearchProductsAsync()
         {
-            var commandFactory = new CommandFactory();
+            var commandFactory = new CommandBuilder();
 
             var commandString = commandFactory.Create();
             var result = await _searchRepository.ExecuteSearchAsync(commandString);
@@ -19,7 +19,7 @@ namespace ProductSearchService.src.Services
 
         public async Task<List<ProductsResult>> SearchProductsAsync(RequestBody searchParameters)
         {
-            var commandFactory = new CommandFactory();
+            var commandFactory = new CommandBuilder();
 
             var commandString = commandFactory.Create(searchParameters);
             var result = await _searchRepository.ExecuteSearchAsync(commandString);

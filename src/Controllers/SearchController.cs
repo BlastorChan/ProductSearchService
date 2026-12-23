@@ -1,17 +1,16 @@
-﻿using System.Reflection;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using ProductSearchService.src.Models;
 using ProductSearchService.src.Services;
 
 namespace ProductSearchService.src.Controllers
 {
     [ApiController]
-    [Route("Api/[controller]")]
-    public class SearchController(SearchService searcService) : ControllerBase
+    [Route("api/[controller]")]
+    public class SearchController(SearchService searchService) : ControllerBase
     {
-        private readonly SearchService _searchService = searcService;
+        private readonly SearchService _searchService = searchService;
 
-        [HttpPost("GetProducts")]
+        [HttpPost("products")]
         public async Task<ActionResult<List<ProductsResult>>> GetProducts([FromBody] RequestBody requestBody)
         {
             if (requestBody is null)
@@ -19,31 +18,14 @@ namespace ProductSearchService.src.Controllers
 
             List<ProductsResult>? result = null;
 
-            if (!BodyHasAnyValue(requestBody))
+            if (!ControllerHelper.BodyHasAnyValue(requestBody))
             {
                 result = await _searchService.SearchProductsAsync();
-
                 return Ok(result);
             }
 
             result = await (_searchService.SearchProductsAsync(requestBody));
-
             return Ok(result);
-        }
-
-        private bool BodyHasAnyValue(RequestBody parameters)
-        {
-            var propertys = parameters.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
-
-            foreach (var property in propertys)
-            {
-                var result = (Array)property.GetValue(parameters);
-
-                if (result.Length > 0)
-                    return true;
-            }
-
-            return false;
         }
     }
 }

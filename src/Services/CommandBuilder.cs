@@ -1,0 +1,126 @@
+﻿using ProductSearchService.src.Models;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace ProductSearchService.src.Services
+{
+    public class CommandBuilder
+    {
+        private RequestBody _parameters = new();
+        private readonly StringBuilder _commandBuilder = new();
+        private readonly Dictionary<string, object> _requestParameters = [];
+
+        public CommandData Create() => new (_commandBuilder.Append("SELECT id, name, price FROM products_catalog").ToString(), null);
+
+        public CommandData Create(RequestBody parameters)
+        {
+            _parameters = parameters;
+            List<StringBuilder> commandElements = [];
+            var properties = _parameters.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
+
+            _commandBuilder.Append("SELECT id, name, price FROM products_catalog WHERE ");
+
+            foreach (var property in properties)
+            {
+                var result = Case(property);
+
+                if (result is null)
+                    continue;
+
+                commandElements.Add(result);
+            }
+
+            foreach (var element in commandElements)
+            {
+                if (commandElements.LastOrDefault() != element)
+                    element.Append("AND ");
+
+                _commandBuilder.Append(element);
+            }
+
+            return new(_commandBuilder.ToString(), _requestParameters);
+        }
+
+        private StringBuilder AddPredicateIn<T>(string name, T[] values)
+        {
+            StringBuilder element = new();
+            element.Append($"{name} IN (");
+
+            foreach (var (index, unit) in values.Index())
+            {
+                string key = $"@{name}{index}";
+                T value = unit;
+
+                element.Append(key);
+                _requestParameters.Add(key, value is ProductType ? Convert.ToInt32(value) : value);
+
+                if (values.Length > index + 1)
+                    element.Append(", ");
+            }
+
+            element.Append(") ");
+
+            return element;
+        }
+
+        private StringBuilder AddPredicateBetween<T>(string name, T[] values)
+        {
+            StringBuilder element = new();
+            element.Append($"{name} BETWEEN @{name}1 and @{name}2 ");
+
+            if (values.Length is 1)
+            {
+                _requestParameters.Add($"@{name}1", 0);
+                _requestParameters.Add($"@{name}2", values[0]);
+            }
+            else
+            {
+                _requestParameters.Add($"@{name}1", values[0]);
+                _requestParameters.Add($"@{name}2", values[1]);
+            }
+
+            return element;
+        }
+
+        private StringBuilder? Case(PropertyInfo property)
+        {
+            var tempValue = property.GetValue(_parameters);
+
+            if (tempValue is null)
+                return null;
+
+            var name = Regex.Match(property.Name, @".+(?=[A-Z]|s)").ToString();
+
+            switch (tempValue)
+            {
+                case string[] value:
+                    if (value.Length == 0)
+                        return null;
+
+                    return AddPredicateIn(name, value);
+
+                case decimal[] value:
+                    if (value.Length == 0)
+                        return null;
+
+                    return AddPredicateBetween(name, value);
+
+                case int[] value:
+                    if (value.Length == 0)
+                        return null;
+
+                    return AddPredicateBetween(name, value);
+
+                case ProductType[] value:
+                    if (value.Length == 0)
+                        return null;
+
+                    return AddPredicateIn(name, value);
+
+                default:
+                    return null;
+            }
+        }
+    }
+}

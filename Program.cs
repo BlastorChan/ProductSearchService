@@ -1,4 +1,3 @@
-using Npgsql;
 using ProductSearchService.src.Repository;
 using ProductSearchService.src.Services;
 
