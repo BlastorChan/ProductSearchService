@@ -89,6 +89,8 @@ namespace ProductSearchService.src.Services
             }
             else
             {
+                values.Sort();
+
                 _requestParameters.Add($"@{name}1", values[0]);
                 _requestParameters.Add($"@{name}2", values[1]);
             }
@@ -104,31 +106,33 @@ namespace ProductSearchService.src.Services
             if (tempValue is null)
                 return null;
 
+            var valueType = tempValue.GetType();
+
             switch (tempValue)
             {
-                case string[] value:
-                    if (value.Length == 0)
+                case string[] stringValue when valueType == typeof(string[]):
+                    if (stringValue.Length == 0)
                         return null;
 
-                    return AddPredicateIn(name, value);
+                    return AddPredicateIn(name, stringValue);
 
-                case decimal[] value:
-                    if (value.Length == 0)
+                case decimal[] decimalValue when valueType == typeof(decimal[]):
+                    if (decimalValue.Length == 0)
                         return null;
 
-                    return AddPredicateBetween(name, value);
+                    return AddPredicateBetween(name, decimalValue);
 
-                case int[] value:
-                    if (value.Length == 0)
+                case int[] intValue when valueType == typeof(int[]):
+                    if (intValue.Length == 0)
                         return null;
 
-                    return AddPredicateBetween(name, value);
+                    return AddPredicateBetween(name, intValue);
 
-                case Enum[] value:
-                    if (value.Length == 0)
+                case ProductType[] enumValue when valueType == typeof(ProductType[]):
+                    if (enumValue.Length == 0)
                         return null;
 
-                    return AddPredicateIn(name, value);
+                    return AddPredicateIn(name, enumValue);
 
                 default:
                     return null;
